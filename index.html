@@ -130,9 +130,15 @@
 
     h1{
       font-size:clamp(26px,4vw,44px);
-      margin:12px 0 14px;
+      margin:12px 0 0;
       letter-spacing:-.02em;
       font-weight:900;
+      line-height:1.05;
+    }
+    /* Slight spacing between the two lines */
+    #titleLine2{
+      margin-top:8px;
+      margin-bottom:14px;
     }
 
     .button-zone{
@@ -278,7 +284,9 @@
             fill="#ff7aa2"/>
     </svg>
 
-    <h1 id="title">Leslie will you be my valentine ? 🥹</h1>
+    <!-- Two lines -->
+    <h1 id="titleLine1">Bébé d’amour</h1>
+    <h1 id="titleLine2">Will you be my valentine ? 🥹</h1>
 
     <section class="button-zone" id="zone">
       <div class="toast" id="toast"></div>
@@ -293,7 +301,8 @@
 
   <script>
     const card = document.getElementById("card");
-    const title = document.getElementById("title");
+    const titleLine1 = document.getElementById("titleLine1");
+    const titleLine2 = document.getElementById("titleLine2");
     const signature = document.getElementById("signature");
     const zone = document.getElementById("zone");
     const yesBtn = document.getElementById("yesBtn");
@@ -381,12 +390,12 @@
 
     function growYesMore() {
       noMoves += 1;
-      const extra = 0.07 + Math.min(0.14, noMoves * 0.012); // slightly stronger
+      const extra = 0.07 + Math.min(0.14, noMoves * 0.012);
       yesScale = Math.min(2.6, yesScale + extra);
       applyYesScale();
     }
 
-    /* ---------- NO runaway (more fuyant + anti-cursor-stuck) ---------- */
+    /* ---------- NO runaway ---------- */
     function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
 
     function moveNoRandom() {
@@ -400,13 +409,11 @@
       const newLeft = clamp(Math.random() * maxLeft, padding, maxLeft);
       const newTop  = clamp(Math.random() * maxTop, padding, maxTop);
 
-      // temporarily disable pointer events to avoid the cursor "landing" on it
       noBtn.style.pointerEvents = "none";
       noBtn.style.left = newLeft + "px";
       noBtn.style.top  = newTop + "px";
       noBtn.style.transform = "none";
 
-      // move away once more immediately if somehow the pointer is on it
       requestAnimationFrame(() => {
         setTimeout(() => { noBtn.style.pointerEvents = "auto"; }, 180);
       });
@@ -420,8 +427,8 @@
     }
 
     let lastEscapeAt = 0;
-    const ESCAPE_COOLDOWN_MS = 210;      // a bit shorter -> more fuyant
-    const ESCAPE_DISTANCE = 120;         // escapes from further away -> more fuyant
+    const ESCAPE_COOLDOWN_MS = 210;
+    const ESCAPE_DISTANCE = 120;
 
     function escapeOnce() {
       const now = Date.now();
@@ -438,23 +445,22 @@
       if (d < ESCAPE_DISTANCE) escapeOnce();
     });
 
-    // If pointer ever gets into the button area, it MUST escape
     noBtn.addEventListener("pointerenter", () => escapeOnce());
     noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); escapeOnce(); });
     noBtn.addEventListener("click", (e) => e.preventDefault());
 
-    /* ---------- YES CLICK: dreamy transition + only final text ---------- */
+    /* ---------- YES CLICK ---------- */
     yesBtn.addEventListener("click", () => {
       document.body.classList.add("dreamy");
 
-      // fade away old elements
-      title.classList.add("fade-away");
+      titleLine1.classList.add("fade-away");
+      titleLine2.classList.add("fade-away");
       signature.classList.add("fade-away");
       zone.classList.add("fade-away");
 
-      // after fade, hide them and show the final text ONLY
       setTimeout(() => {
-        title.style.display = "none";
+        titleLine1.style.display = "none";
+        titleLine2.style.display = "none";
         signature.style.display = "none";
         zone.style.display = "none";
         finalText.style.display = "block";
@@ -466,7 +472,6 @@
       }, 520);
     });
 
-    /* Ensure consistent movement across browsers */
     window.addEventListener("load", () => {
       const z = zone.getBoundingClientRect();
       const b = noBtn.getBoundingClientRect();
